@@ -27,9 +27,15 @@ export function SiteHeader() {
       >
         <Link
           href="/#top"
-          className="pointer-events-auto rounded-full border border-white/60 bg-white/60 px-3 py-2 font-mono text-sm font-semibold tracking-tight text-foreground shadow-sm backdrop-blur-md"
+          className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/60 bg-white/60 px-3 py-2 font-mono text-sm font-semibold tracking-tight text-foreground shadow-sm backdrop-blur-md"
         >
-          Jass Dev
+          <img
+            src="/site-logo.png"
+            alt=""
+            width={48}
+            height={48}
+            className="size-8 rounded-full object-cover"
+          />
         </Link>
         <ul className="pointer-events-auto hidden items-center gap-0.5 rounded-full border border-white/60 bg-white/50 p-1 shadow-sm backdrop-blur-md md:flex md:gap-1">
           {links.map((link) => {
