@@ -1,17 +1,11 @@
 import { Briefcase, Code2, GitCommitHorizontal, Rocket } from 'lucide-react'
-import { getExperienceDuration } from '@/lib/experience'
 import { ExperienceDuration } from './experience-duration'
-
-const initialExperienceDuration = getExperienceDuration()
 
 const stats = [
   {
     icon: Briefcase,
     value: (
-      <ExperienceDuration
-        initialDuration={initialExperienceDuration}
-        className="text-xl md:text-2xl"
-      />
+      <ExperienceDuration className="text-xl md:text-2xl" />
     ),
     label: 'Years of experience',
   },

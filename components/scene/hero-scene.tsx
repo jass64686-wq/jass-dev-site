@@ -2,7 +2,7 @@
 
 import { type ThreeEvent } from '@react-three/fiber'
 import { Canvas, useFrame, useThree } from '@react-three/fiber/legacy'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import * as THREE from 'three'
 
 const HUD_COLORS = ['#4625eb', '#170d48', '#7c3aed', '#ea580c']
@@ -15,6 +15,34 @@ type ArcRing = {
   speed: number
   tilt: [number, number, number]
   opacity: number
+}
+
+function createSegmentedRingGeometry(radius: number, width: number, arcs: ArcRing['arcs']) {
+  const positions: number[] = []
+  const indices: number[] = []
+
+  for (const [start, length] of arcs) {
+    const firstVertex = positions.length / 3
+
+    for (let i = 0; i <= 96; i++) {
+      const angle = start + (i / 96) * length
+      const cos = Math.cos(angle)
+      const sin = Math.sin(angle)
+      positions.push(radius * cos, radius * sin, 0, (radius + width) * cos, (radius + width) * sin, 0)
+
+      if (i < 96) {
+        const inner = firstVertex + i * 2
+        const outer = inner + 1
+        indices.push(inner, outer, outer + 2, inner, outer + 2, inner + 2)
+      }
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setIndex(indices)
+  geometry.computeBoundingSphere()
+  return geometry
 }
 
 const RINGS: ArcRing[] = [
@@ -36,20 +64,29 @@ const RINGS: ArcRing[] = [
   },
 ]
 
-function SegmentedRing({ radius, width, arcs, speed, tilt, opacity, color, boost }: ArcRing & { color: string; boost: number }) {
+function SegmentedRing({
+  radius,
+  width,
+  arcs,
+  speed,
+  tilt,
+  opacity,
+  color,
+  boost,
+}: ArcRing & { color: string; boost: RefObject<number> }) {
   const ref = useRef<THREE.Group>(null)
+  const geometry = useMemo(() => createSegmentedRingGeometry(radius, width, arcs), [radius, width, arcs])
+
   useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.z += delta * speed * (1 + boost * 4)
+    if (ref.current) ref.current.rotation.z += delta * speed * (1 + boost.current * 4)
   })
+
   return (
     <group rotation={tilt}>
       <group ref={ref}>
-        {arcs.map(([start, length], i) => (
-          <mesh key={i}>
-            <ringGeometry args={[radius, radius + width, 96, 1, start, length]} />
-            <meshBasicMaterial color={color} transparent opacity={opacity} side={THREE.DoubleSide} toneMapped={false} />
-          </mesh>
-        ))}
+        <mesh geometry={geometry}>
+          <meshBasicMaterial color={color} transparent opacity={opacity} side={THREE.DoubleSide} toneMapped={false} />
+        </mesh>
       </group>
     </group>
   )
@@ -96,7 +133,7 @@ function ArcReactor({ position }: { position: [number, number, number] }) {
   const pulse = useRef(0)
   const [colorIndex, setColorIndex] = useState(START_COLOR_INDEX)
   const [hovered, setHovered] = useState(false)
-  const [boost, setBoost] = useState(0)
+  const boost = useRef(0)
   const color = HUD_COLORS[colorIndex]
 
   useEffect(() => {
@@ -164,7 +201,7 @@ function ArcReactor({ position }: { position: [number, number, number] }) {
     shell.current.rotation.x += delta * 0.4
     shell.current.rotation.y += delta * 0.6
     const nextBoost = pulse.current > 0.05 ? pulse.current : 0
-    if (Math.abs(nextBoost - boost) > 0.05) setBoost(nextBoost)
+    boost.current = nextBoost
   })
 
   const onPointerDown = (e: ThreeEvent<PointerEvent>) => {
@@ -216,7 +253,7 @@ function ArcReactor({ position }: { position: [number, number, number] }) {
           }}
         >
           <sphereGeometry args={[2.6, 24, 24]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          <meshBasicMaterial transparent={false} colorWrite={false} depthWrite={false} />
         </mesh>
 
         <mesh ref={core}>

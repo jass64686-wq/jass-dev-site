@@ -30,7 +30,7 @@ export function SiteHeader() {
           className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/60 bg-white/60 px-3 py-2 font-mono text-sm font-semibold tracking-tight text-foreground shadow-sm backdrop-blur-md"
         >
           <img
-            src="/site-logo.png"
+            src="/site-logo-small.png"
             alt=""
             width={48}
             height={48}
