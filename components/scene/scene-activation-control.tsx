@@ -10,6 +10,19 @@ export function SceneActivationControl() {
   const loadPromise = useRef<Promise<boolean> | null>(null)
   const isActive = useRef(false)
   const automaticActivationTimer = useRef<number | null>(null)
+  const automaticActivationIdleCallback = useRef<number | null>(null)
+
+  const cancelAutomaticActivation = useCallback(() => {
+    if (automaticActivationTimer.current !== null) {
+      window.clearTimeout(automaticActivationTimer.current)
+      automaticActivationTimer.current = null
+    }
+
+    if (automaticActivationIdleCallback.current !== null) {
+      window.cancelIdleCallback(automaticActivationIdleCallback.current)
+      automaticActivationIdleCallback.current = null
+    }
+  }, [])
 
   const preload = useCallback(() => {
     if (loadPromise.current) return loadPromise.current
@@ -32,10 +45,7 @@ export function SceneActivationControl() {
   }, [])
 
   const activate = useCallback(() => {
-    if (automaticActivationTimer.current !== null) {
-      window.clearTimeout(automaticActivationTimer.current)
-      automaticActivationTimer.current = null
-    }
+    cancelAutomaticActivation()
 
     if (isActive.current) return
 
@@ -45,15 +55,27 @@ export function SceneActivationControl() {
       setStatus('active')
       window.dispatchEvent(new Event(SCENE_ACTIVATION_EVENT))
     })
-  }, [preload])
+  }, [cancelAutomaticActivation, preload])
 
   useEffect(() => {
-    let timer: number | null = null
-
     const scheduleActivation = () => {
       if (isActive.current) return
-      timer = window.setTimeout(activate, 2500)
-      automaticActivationTimer.current = timer
+      automaticActivationTimer.current = window.setTimeout(() => {
+        automaticActivationTimer.current = null
+
+        if (typeof window.requestIdleCallback !== 'function') {
+          activate()
+          return
+        }
+
+        automaticActivationIdleCallback.current = window.requestIdleCallback(
+          () => {
+            automaticActivationIdleCallback.current = null
+            activate()
+          },
+          { timeout: 3000 },
+        )
+      }, 2500)
     }
 
     if (document.readyState === 'complete') scheduleActivation()
@@ -61,10 +83,9 @@ export function SceneActivationControl() {
 
     return () => {
       window.removeEventListener('load', scheduleActivation)
-      if (timer !== null) window.clearTimeout(timer)
-      if (automaticActivationTimer.current === timer) automaticActivationTimer.current = null
+      cancelAutomaticActivation()
     }
-  }, [activate])
+  }, [activate, cancelAutomaticActivation])
 
   const label = {
     idle: 'Activate the interactive scene',
