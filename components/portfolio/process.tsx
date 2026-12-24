@@ -19,10 +19,10 @@ export function Process() {
           title="From idea to production"
           description="A predictable, transparent workflow — every step ships something you can see."
         />
-        <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <ol className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-6">
           {steps.map(({ icon: Icon, title, detail }, i) => (
             <li key={title} className="relative">
-              <div className="pointer-events-auto flex h-full flex-col gap-4 rounded-2xl border border-white/70 bg-white/60 p-5 backdrop-blur-xl transition-colors hover:bg-white">
+              <div className="pointer-events-auto flex h-full flex-col gap-4 rounded-2xl border border-white/70 bg-white/60 p-4 backdrop-blur-xl transition-colors hover:bg-white sm:p-5">
                 <div className="flex items-center justify-between">
                   <span className="grid size-10 place-items-center rounded-xl bg-brand-gradient text-white">
                     <Icon className="size-4" aria-hidden="true" />

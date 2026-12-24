@@ -47,7 +47,7 @@ export default function ContactPage() {
         <section className="py-4 md:py-12">
           <div className="mx-auto grid max-w-6xl gap-8 px-6 lg:grid-cols-12">
             <div className="flex flex-col gap-6 lg:col-span-5">
-              <SectionHeading eyebrow="contact" title="Have an idea? Let's build it together." />
+              <SectionHeading as="h1" eyebrow="contact" title="Have an idea? Let's build it together." />
               <p className="leading-relaxed text-muted-foreground">
                 Need a new website, a Shopify or WooCommerce store, a CheckoutChamp funnel or a GoHighLevel setup?
                 Tell me a bit about your project and I&apos;ll get back to you with next steps.

@@ -38,7 +38,7 @@ export default function AboutPage() {
         <section id="about-intro" className="py-4 md:py-12">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-12">
             <div className="md:col-span-7">
-              <SectionHeading eyebrow="about me" title="Building digital experiences that actually work." />
+              <SectionHeading as="h1" eyebrow="about me" title="Building digital experiences that actually work." />
               <div className="mt-8 flex flex-col gap-4 text-lg leading-relaxed text-muted-foreground">
                 <p>
                   {"Hi, I'm Jass. I bridge product, design, and engineering — from custom Next.js apps to WordPress, Shopify, Webflow, Framer and headless CMS builds."}

@@ -281,7 +281,7 @@ function ArcReactor({ position }: { position: [number, number, number] }) {
         </mesh>
 
         <mesh>
-          <sphereGeometry args={[1.6, isNarrow ? 18 : 28, isNarrow ? 12 : 18]} />
+          <sphereGeometry args={[1.6, isNarrow ? 36 : 28, isNarrow ? 24 : 18]} />
           <meshBasicMaterial
             color={color}
             wireframe
@@ -455,19 +455,30 @@ function ScrollGlobe({ children }: { children: ReactNode }) {
 function ResponsiveGroup({ children }: { children: ReactNode }) {
   const { viewport } = useThree()
   const isNarrow = viewport.width < 8
-  const s = isNarrow ? Math.max(0.4, viewport.width / 9) : 1
+  const s = isNarrow ? Math.max(0.4, (viewport.width / 9) * 0.85) : 1
   return (
-    <group scale={s} position={isNarrow ? [0, -viewport.height * 0.3, -1] : [0, 0, 0]}>
+    <group scale={s} position={isNarrow ? [0, -viewport.height * 0.27, -1] : [0, 0, 0]}>
       {children}
     </group>
   )
 }
 
 export default function HeroScene({ onReady }: { onReady: () => void }) {
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)')
+    const update = () => setIsMobileViewport(mediaQuery.matches)
+
+    update()
+    mediaQuery.addEventListener('change', update)
+    return () => mediaQuery.removeEventListener('change', update)
+  }, [])
+
   return (
     <Canvas
       frameloop="always"
-      dpr={[1, 2]}
+      dpr={isMobileViewport ? [2, 3] : [1, 2.5]}
       camera={{ position: [0, 0, 9], fov: 45 }}
       gl={{ antialias: true, alpha: true }}
     >
