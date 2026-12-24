@@ -68,11 +68,18 @@ export function SiteHeader() {
         >
           {menuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
         </button>
-        {menuOpen && (
-          <ul
-            id="mobile-navigation"
-            className="pointer-events-auto absolute inset-x-4 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-2xl border border-white/70 bg-white/90 p-2 shadow-lg backdrop-blur-xl sm:inset-x-6 md:hidden"
-          >
+        <div
+          id="mobile-navigation"
+          aria-hidden={!menuOpen}
+          inert={!menuOpen}
+          className={cn(
+            'pointer-events-auto absolute inset-x-4 top-[calc(100%-0.5rem)] overflow-hidden transition-[max-height,opacity,transform] duration-300 ease-out motion-reduce:transition-none sm:inset-x-6 md:hidden',
+            menuOpen
+              ? 'max-h-80 translate-y-0 opacity-100'
+              : 'pointer-events-none max-h-0 -translate-y-2 opacity-0',
+          )}
+        >
+          <ul className="flex flex-col gap-1 rounded-2xl border border-white/70 bg-white/90 p-2 shadow-lg backdrop-blur-xl">
             {links.map((link) => {
               const isActive = link.href === pathname
               return (
@@ -94,7 +101,7 @@ export function SiteHeader() {
               )
             })}
           </ul>
-        )}
+        </div>
       </nav>
     </header>
   )

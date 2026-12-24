@@ -478,7 +478,7 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
   return (
     <Canvas
       frameloop="always"
-      dpr={isMobileViewport ? [2, 3] : [1, 2.5]}
+      dpr={isMobileViewport ? 3 : [1, 2.5]}
       camera={{ position: [0, 0, 9], fov: 45 }}
       gl={{ antialias: true, alpha: true }}
     >
